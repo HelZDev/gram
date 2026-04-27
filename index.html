@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Генератор ссылок gram_piarbot | Telegram-бот ссылки</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #f1f5f9;
+        }
+
+        /* Main card */
+        .container {
+            max-width: 1300px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(71, 85, 105, 0.3);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* Header */
+        .header {
+            background: #0f172a;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #334155;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #c084fc);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header h1::before {
+            content: "🔗";
+            background: none;
+            -webkit-background-clip: unset;
+            color: #60a5fa;
+        }
+
+        .sub {
+            color: #94a3b8;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            border-left: 3px solid #3b82f6;
+            padding-left: 0.75rem;
+        }
+
+        .sub code {
+            background: #1e293b;
+            padding: 0.2rem 0.4rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #facc15;
+        }
+
+        /* Control panel */
+        .controls {
+            padding: 1.8rem 2rem;
+            background: #111827;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            align-items: flex-end;
+            border-bottom: 1px solid #2d3a4e;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-width: 160px;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #9ca3af;
+        }
+
+        .input-group input {
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 0.7rem 1rem;
+            border-radius: 1rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #f8fafc;
+            transition: all 0.2s;
+            width: 140px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.3);
+        }
+
+        .input-group input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .input-group input[type="number"]::-webkit-inner-spin-button,
+        .input-group input[type="number"]::-webkit-outer-spin-button {
+            opacity: 0.5;
+        }
+
+        button {
+            background: #3b82f6;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background: #334155;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .stats-badge {
+            background: #0f172a;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-family: monospace;
+            margin-left: auto;
+            align-self: center;
+            border: 1px solid #334155;
+        }
+
+        /* Таблица / список ссылок */
+        .links-area {
+            padding: 1.8rem 2rem;
+            background: #0f172a;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .counter {
+            font-size: 0.9rem;
+            background: #1e293b;
+            padding: 0.3rem 1rem;
+            border-radius: 24px;
+        }
+
+        .links-container {
+            max-height: 520px;
+            overflow-y: auto;
+            border-radius: 1.2rem;
+            background: #0a0f1c;
+            border: 1px solid #2d3a4e;
+        }
+
+        .link-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.2rem;
+            border-bottom: 1px solid #1e2a3a;
+            transition: background 0.15s;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .link-item:hover {
+            background: #111827;
+        }
+
+        .link-url {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            word-break: break-all;
+            flex: 1;
+            color: #b9c7da;
+            background: #02061770;
+            padding: 0.4rem 0.8rem;
+            border-radius: 12px;
+            letter-spacing: -0.2px;
+        }
+
+        .copy-btn {
+            background: #2d3a4e;
+            padding: 0.45rem 1.2rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 40px;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .copy-btn.copy-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c7a91;
+            font-size: 0.95rem;
+        }
+
+        footer {
+            padding: 1rem 2rem;
+            border-top: 1px solid #1e293b;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #5b6e8c;
+            background: #0b1120;
+        }
+
+        @media (max-width: 700px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .input-group input {
+                width: 100%;
+            }
+            .stats-badge {
+                margin-left: 0;
+                text-align: center;
+            }
+            .link-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .copy-btn {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>⚡ gram_piarbot | Генератор ссылок</h1>
+        <div class="sub">
+            Формат: <code>https://t.me/gram_piarbot?start=check_[уникальный_суффикс]</code><br>
+            Генерация от 1 до <strong>2000</strong> ссылок. Каждая ссылка — уникальный суффикс.
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="input-group">
+            <label>📎 Количество ссылок</label>
+            <input type="number" id="linkCount" min="1" max="2000" value="10" step="1">
+        </div>
+        <button id="generateBtn">✨ Сгенерировать ссылки</button>
+        <button id="clearAllBtn" class="btn-secondary">🗑 Очистить всё</button>
+        <div class="stats-badge" id="statsBadge">
+            ⚙️ готов к работе
+        </div>
+    </div>
+
+    <div class="links-area">
+        <div class="toolbar">
+            <div class="counter" id="counterDisplay">📋 0 ссылок</div>
+            <button id="copyAllBtn" class="btn-secondary" style="background:#2c3e66;">📋 Копировать все</button>
+        </div>
+        <div class="links-container" id="linksContainer">
+            <div class="empty-state">
+                🔍 Нажмите «Сгенерировать ссылки», чтобы создать ссылки от 1 до 2000 шт.<br>
+                Каждая ссылка имеет случайный суффикс (буквы/цифры). Быстрое копирование по клику.
+            </div>
+        </div>
+    </div>
+    <footer>
+        ⚡ Генератор динамических ссылок для Telegram бота • суффикс после <code>check_</code> — 22 символа (случайные a-z, A-Z, 0-9)
+    </footer>
+</div>
+
+<script>
+    (function() {
+        // Константы
+        const BASE_URL = "https://t.me/gram_piarbot?start=check_";
+        // длина генерируемого случайного суффикса (как в примере: gq4bzrqzwFmCBcaF5gDVaM — 22 символа)
+        const SUFFIX_LEN = 22;
+        
+        // DOM элементы
+        const linkCountInput = document.getElementById('linkCount');
+        const generateBtn = document.getElementById('generateBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const copyAllBtn = document.getElementById('copyAllBtn');
+        const linksContainer = document.getElementById('linksContainer');
+        const counterDisplay = document.getElementById('counterDisplay');
+        const statsBadge = document.getElementById('statsBadge');
+
+        // Хранилище текущих сгенерированных ссылок (массив строк)
+        let currentLinks = [];
+
+        // Вспомогательная функция: генерация случайной строки заданной длины (латиница + цифры)
+        function generateRandomString(length) {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let result = '';
+            const charsLength = chars.length;
+            // используем crypto.getRandomValues для лучшей случайности (если доступно)
+            if (window.crypto && window.crypto.getRandomValues) {
+                const array = new Uint8Array(length);
+                window.crypto.getRandomValues(array);
+                for (let i = 0; i < length; i++) {
+                    result += chars[array[i] % charsLength];
+                }
+                return result;
+            } else {
+                // fallback
+                for (let i = 0; i < length; i++) {
+                    result += chars[Math.floor(Math.random() * charsLength)];
+                }
+                return result;
+            }
+        }
+
+        // Генерация массива уникальных ссылок (количество = count, каждая с уникальным суффиксом)
+        // Важно: дубликаты маловероятны, но если вдруг суффиксы совпадут (при большом count почти невозможно),
+        // мы делаем повторную генерацию до получения уникального набора. Однако 2000 при 62^22 — нереально,
+        // но добавим защиту на случай экзотики.
+        function generateUniqueLinks(count) {
+            if (count < 1) return [];
+            if (count > 2000) count = 2000; // ограничение
+            
+            const linksSet = new Set();
+            const resultLinks = [];
+            let maxAttempts = count * 2;
+            let attempts = 0;
+            
+            while (resultLinks.length < count && attempts < maxAttempts) {
+                const randomSuffix = generateRandomString(SUFFIX_LEN);
+                const fullLink = BASE_URL + randomSuffix;
+                if (!linksSet.has(fullLink)) {
+                    linksSet.add(fullLink);
+                    resultLinks.push(fullLink);
+                }
+                attempts++;
+            }
+            // Если вдруг недобрали из-за теоретических коллизий (но это невозможно при 2000 против гигантского пространства)
+            // просто добиваем без проверки уникальности (но докинем прямые генерации)
+            if (resultLinks.length < count) {
+                while (resultLinks.length < count) {
+                    const fallbackSuffix = generateRandomString(SUFFIX_LEN) + Date.now() + Math.random();
+                    // обрезаем до нужной длины
+                    let shortSuffix = fallbackSuffix.slice(0, SUFFIX_LEN);
+                    const fallbackLink = BASE_URL + shortSuffix;
+                    if (!linksSet.has(fallbackLink)) {
+                        resultLinks.push(fallbackLink);
+                    } else {
+                        // еще попытка
+                        resultLinks.push(BASE_URL + generateRandomString(SUFFIX_LEN));
+                    }
+                }
+            }
+            return resultLinks;
+        }
+
+        // Отрисовка списка ссылок внутри контейнера
+        function renderLinks(linksArray) {
+            if (!linksContainer) return;
+            
+            if (!linksArray || linksArray.length === 0) {
+                linksContainer.innerHTML = `<div class="empty-state">
+                    📭 Нет сгенерированных ссылок. Установите количество от 1 до 2000 и нажмите «Сгенерировать».
+                </div>`;
+                counterDisplay.innerText = `📋 0 ссылок`;
+                statsBadge.innerText = `⚡ пусто`;
+                return;
+            }
+            
+            // создаем фрагмент для производительности
+            const fragment = document.createDocumentFragment();
+            for (let i = 0; i < linksArray.length; i++) {
+                const link = linksArray[i];
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'link-item';
+                itemDiv.setAttribute('data-link-index', i);
+                
+                const linkSpan = document.createElement('span');
+                linkSpan.className = 'link-url';
+                linkSpan.textContent = link;
+                
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'copy-btn';
+                copyBtn.innerHTML = '📋 Копировать';
+                // данные для копирования
+                copyBtn.addEventListener('click', (function(currentLink, btnElement) {
+                    return function() {
+                        copyToClipboard(currentLink, btnElement);
+                    };
+                })(link, copyBtn));
+                
+                itemDiv.appendChild(linkSpan);
+                itemDiv.appendChild(copyBtn);
+                fragment.appendChild(itemDiv);
+            }
+            
+            // очистим и заполним
+            linksContainer.innerHTML = '';
+            linksContainer.appendChild(fragment);
+            counterDisplay.innerText = `📋 ${linksArray.length} ссылок`;
+            statsBadge.innerText = `✅ ${linksArray.length} / максимум 2000`;
+        }
+        
+        // универсальная функция копирования в буфер обмена с визуальной обратной связью
+        async function copyToClipboard(text, buttonElement) {
+            if (!text) return;
+            try {
+                await navigator.clipboard.writeText(text);
+                // визуальный эффект
+                const originalText = buttonElement.innerHTML;
+                buttonElement.innerHTML = '✅ Скопировано!';
+                buttonElement.classList.add('copy-success');
+                setTimeout(() => {
+                    buttonElement.innerHTML = originalText;
+                    buttonElement.classList.remove('copy-success');
+                }, 1600);
+                // кратковременное уведомление в statsBadge
+                statsBadge.style.transition = '0.1s';
+                statsBadge.style.background = '#10b98130';
+                statsBadge.style.border = '1px solid #10b981';
+                statsBadge.innerText = `📎 скопировано: ${text.slice(0, 50)}...`;
+                setTimeout(() => {
+                    statsBadge.style.background = '';
+                    statsBadge.style.border = '';
+                    if (currentLinks.length > 0) {
+                        statsBadge.innerText = `✅ ${currentLinks.length} ссылок`;
+                    } else {
+                        statsBadge.innerText = `⚡ готов к работе`;
+                    }
+                }, 1500);
+            } catch (err) {
+                console.warn('Ошибка копирования: ', err);
+                // fallback для старых браузеров
+                fallbackCopy(text, buttonElement);
+            }
+        }
+        
+        // fallback для старых браузеров (через textarea)
+        function fallbackCopy(text, buttonElement) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    const originalHtml = buttonElement.innerHTML;
+                    buttonElement.innerHTML = '✅ Скопировано!';
+                    buttonElement.classList.add('copy-success');
+                    setTimeout(() => {
+                        buttonElement.innerHTML = originalHtml;
+                        buttonElement.classList.remove('copy-success');
+                    }, 1500);
+                } else {
+                    buttonElement.innerHTML = '❌ Ошибка';
+                    setTimeout(() => {
+                        buttonElement.innerHTML = '📋 Копировать';
+                    }, 1000);
+                }
+            } catch (e) {
+                buttonElement.innerHTML = '❌ Не удалось';
+            }
+            document.body.removeChild(textarea);
+        }
+        
+        // Функция копирования всех текущих ссылок (одним действием)
+        async function copyAllLinks() {
+            if (!currentLinks.length) {
+                statsBadge.innerText = '⚠️ Нет ссылок для копирования';
+                setTimeout(() => {
+                    statsBadge.innerText = currentLinks.length ? `✅ ${currentLinks.length} ссылок` : `⚡ готов`;
+                }, 1200);
+                return;
+            }
+            const allLinksText = currentLinks.join('\n');
+            try {
+                await navigator.clipboard.writeText(allLinksText);
+                // показать уведомление
+                statsBadge.innerText = `✅ Скопировано ${currentLinks.length} ссылок в буфер!`;
+                statsBadge.style.background = '#10b98130';
+                setTimeout(() => {
+                    statsBadge.style.background = '';
+                    statsBadge.innerText = `✅ ${currentLinks.length} ссылок`;
+                }, 2000);
+                // дополнительно визуальный фидбек на кнопке копировать все
+                const originalBtnText = copyAllBtn.innerHTML;
+                copyAllBtn.innerHTML = '✅ Скопировано!';
+                setTimeout(() => {
+                    copyAllBtn.innerHTML = originalBtnText;
+                }, 1500);
+            } catch (err) {
+                // fallback
+                const textareaTemp = document.createElement('textarea');
+                textareaTemp.value = allLinksText;
+                document.body.appendChild(textareaTemp);
+                textareaTemp.select();
+                try {
+                    document.execCommand('copy');
+                    statsBadge.innerText = `📋 скопировано (fallback) ${currentLinks.length} ссылок`;
+                } catch (e) {
+                    statsBadge.innerText = `❌ Ошибка копирования всех ссылок`;
+                }
+                document.body.removeChild(textareaTemp);
+                setTimeout(() => {
+                    if (currentLinks.length) statsBadge.innerText = `✅ ${currentLinks.length} ссылок`;
+                }, 1500);
+            }
+        }
+        
+        // Генерация основного действия: получить количество из поля, проверить валидность, создать, отрисовать
+        function generateAndRender() {
+            let rawCount = linkCountInput.value.trim();
+            let count = parseInt(rawCount, 10);
+            if (isNaN(count)) {
+                count = 1;
+            }
+            // ограничения 1..2000
+            if (count < 1) count = 1;
+            if (count > 2000) {
+                count = 2000;
+                linkCountInput.value = 2000;
+                statsBadge.innerText = `⚠️ Лимит 2000, установлено максимум`;
+                setTimeout(() => {
+                    if (currentLinks.length) statsBadge.innerText = `✅ ${currentLinks.length} ссылок`;
+                    else statsBadge.innerText = `⚡ готов к работе`;
+                }, 1500);
+            }
+            
+            // Показать индикатор генерации
+            statsBadge.innerText = `⏳ Генерация ${count} ссылок...`;
+            statsBadge.style.background = "#2d3a4e80";
+            
+            // "искусственная" задержка для плавности UI
+            setTimeout(() => {
+                const newLinks = generateUniqueLinks(count);
+                currentLinks = [...newLinks];
+                renderLinks(currentLinks);
+                statsBadge.style.background = "";
+                statsBadge.innerText = `✅ ${currentLinks.length} ссылок готово`;
+                setTimeout(() => {
+                    if (currentLinks.length) statsBadge.innerText = `✅ ${currentLinks.length} ссылок`;
+                    else statsBadge.innerText = `⚡ готов`;
+                }, 1800);
+            }, 10);
+        }
+        
+        // Очистить все ссылки
+        function clearAll() {
+            currentLinks = [];
+            renderLinks([]);
+            statsBadge.innerText = `🧹 Очищено`;
+            setTimeout(() => {
+                statsBadge.innerText = `⚡ готов`;
+            }, 1200);
+        }
+        
+        // Валидация поля количества (не даём выйти за 2000 вручную)
+        function validateCountInput() {
+            let val = parseInt(linkCountInput.value, 10);
+            if (isNaN(val)) {
+                linkCountInput.value = 1;
+                return;
+            }
+            if (val < 1) linkCountInput.value = 1;
+            if (val > 2000) linkCountInput.value = 2000;
+        }
+        
+        // Инициализация слушателей и начальное состояние (можно сгенерировать пример по желанию, но оставим пустым)
+        function init() {
+            generateBtn.addEventListener('click', generateAndRender);
+            clearAllBtn.addEventListener('click', clearAll);
+            copyAllBtn.addEventListener('click', copyAllLinks);
+            linkCountInput.addEventListener('change', validateCountInput);
+            linkCountInput.addEventListener('input', function(e) {
+                let v = parseInt(e.target.value, 10);
+                if (v > 2000) e.target.value = 2000;
+                if (v < 1 && e.target.value !== '') e.target.value = 1;
+            });
+            // начальное состояние — пустой список
+            currentLinks = [];
+            renderLinks([]);
+            // можно добавить приветственный пример? не обязательно, но демо будет пустым с подсказкой
+        }
+        
+        init();
+    })();
+</script>
+</body>
+</html>
